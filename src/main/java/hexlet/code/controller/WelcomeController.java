@@ -10,4 +10,8 @@ public class WelcomeController {
     public String greeting() {
         return "Welcome to Spring!";
     }
+    @GetMapping("/sentry-test")
+    public void triggerError() {
+        throw new RuntimeException("Test error for Bugsink");
+    }
 }

@@ -42,6 +42,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
     //Swagger
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.5")
+    //Sentry
+    implementation("io.sentry:sentry-spring-boot-4:8.66.0")
     // Тесты
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
