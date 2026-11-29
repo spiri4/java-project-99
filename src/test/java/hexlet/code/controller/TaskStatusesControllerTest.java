@@ -23,6 +23,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import hexlet.code.repository.TaskRepository;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 class TaskStatusesControllerTest {
@@ -36,11 +38,15 @@ class TaskStatusesControllerTest {
     @Autowired
     private TaskStatusRepository taskStatusRepository;
 
+    @Autowired
+    private TaskRepository taskRepository;
+
     private TaskStatus testStatus;
     private JwtRequestPostProcessor token;
 
     @BeforeEach
     void setUp() {
+        taskRepository.deleteAll();
         taskStatusRepository.deleteAll();
         testStatus = new TaskStatus();
         testStatus.setName("New Status");
