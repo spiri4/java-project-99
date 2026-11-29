@@ -6,16 +6,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import tools.jackson.databind.ObjectMapper;
-
 
 import java.util.HashMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -40,6 +41,7 @@ class UsersControllerTest {
     private PasswordEncoder passwordEncoder;
 
     private User testUser;
+    private JwtRequestPostProcessor token;
 
     @BeforeEach
     void setUp() {
@@ -50,19 +52,27 @@ class UsersControllerTest {
         testUser.setEmail("john@example.com");
         testUser.setPassword(passwordEncoder.encode("secret"));
         userRepository.save(testUser);
+
+        token = jwt().jwt(builder -> builder.subject(testUser.getEmail()));
     }
 
     @Test
     void testIndex() throws Exception {
-        mockMvc.perform(get("/api/users"))
+        mockMvc.perform(get("/api/users").with(token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].email").value("john@example.com"))
                 .andExpect(jsonPath("$[0].password").doesNotExist());
     }
 
     @Test
+    void testIndexWithoutAuth() throws Exception {
+        mockMvc.perform(get("/api/users"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void testShow() throws Exception {
-        mockMvc.perform(get("/api/users/" + testUser.getId()))
+        mockMvc.perform(get("/api/users/" + testUser.getId()).with(token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.firstName").value("John"))
                 .andExpect(jsonPath("$.password").doesNotExist());
@@ -77,6 +87,7 @@ class UsersControllerTest {
         data.put("password", "mypassword");
 
         mockMvc.perform(post("/api/users")
+                        .with(token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(om.writeValueAsString(data)))
                 .andExpect(status().isCreated())
@@ -95,6 +106,7 @@ class UsersControllerTest {
         data.put("password", "12");
 
         mockMvc.perform(post("/api/users")
+                        .with(token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(om.writeValueAsString(data)))
                 .andExpect(status().isBadRequest());
@@ -106,6 +118,7 @@ class UsersControllerTest {
         data.put("firstName", "UpdatedName");
 
         mockMvc.perform(put("/api/users/" + testUser.getId())
+                        .with(token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(om.writeValueAsString(data)))
                 .andExpect(status().isOk())
@@ -115,10 +128,33 @@ class UsersControllerTest {
     }
 
     @Test
+    void testUpdateForbidden() throws Exception {
+        var anotherToken = jwt().jwt(builder -> builder.subject("other@example.com"));
+        var data = new HashMap<String, String>();
+        data.put("firstName", "Hacker");
+
+        mockMvc.perform(put("/api/users/" + testUser.getId())
+                        .with(anotherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsString(data)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void testDelete() throws Exception {
-        mockMvc.perform(delete("/api/users/" + testUser.getId()))
+        mockMvc.perform(delete("/api/users/" + testUser.getId()).with(token))
                 .andExpect(status().isNoContent());
 
         assertThat(userRepository.findById(testUser.getId())).isEmpty();
+    }
+
+    @Test
+    void testDeleteForbidden() throws Exception {
+        var anotherToken = jwt().jwt(builder -> builder.subject("other@example.com"));
+
+        mockMvc.perform(delete("/api/users/" + testUser.getId()).with(anotherToken))
+                .andExpect(status().isForbidden());
+
+        assertThat(userRepository.findById(testUser.getId())).isPresent();
     }
 }
