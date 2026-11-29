@@ -1,4 +1,6 @@
 setup:
+	npm ci
+	npx build-frontend
 	./gradlew clean installDist
 
 start:
@@ -14,3 +16,4 @@ lint:
 	./gradlew checkstyleMain
 
 .PHONY: setup start boot test lint
+
