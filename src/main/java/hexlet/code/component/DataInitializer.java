@@ -12,6 +12,11 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
+import hexlet.code.dto.LabelCreateDTO;
+import hexlet.code.repository.LabelRepository;
+import hexlet.code.service.LabelService;
+import java.util.List;
+
 
 @Component
 @RequiredArgsConstructor
@@ -21,6 +26,8 @@ public class DataInitializer implements ApplicationRunner {
     private final UserService userService;
     private final TaskStatusRepository taskStatusRepository;
     private final TaskStatusService taskStatusService;
+    private final LabelRepository labelRepository;
+    private final LabelService labelService;
 
     @Override
     public void run(ApplicationArguments args) {
@@ -48,5 +55,15 @@ public class DataInitializer implements ApplicationRunner {
                 taskStatusService.create(statusData);
             }
         });
+
+        var defaultLabels = List.of("feature", "bug");
+        defaultLabels.forEach(name -> {
+            if (labelRepository.findByName(name).isEmpty()) {
+                var labelData = new LabelCreateDTO();
+                labelData.setName(name);
+                labelService.create(labelData);
+            }
+        });
+
     }
 }

@@ -1,8 +1,10 @@
 package hexlet.code.controller;
 
+import hexlet.code.model.Label;
 import hexlet.code.model.Task;
 import hexlet.code.model.TaskStatus;
 import hexlet.code.model.User;
+import hexlet.code.repository.LabelRepository;
 import hexlet.code.repository.TaskRepository;
 import hexlet.code.repository.TaskStatusRepository;
 import hexlet.code.repository.UserRepository;
@@ -19,6 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.HashMap;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -50,16 +53,21 @@ class TasksControllerTest {
     private UserRepository userRepository;
 
     @Autowired
+    private LabelRepository labelRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     private Task testTask;
     private TaskStatus testStatus;
     private User testUser;
+    private Label testLabel;
     private JwtRequestPostProcessor token;
 
     @BeforeEach
     void setUp() {
         taskRepository.deleteAll();
+        labelRepository.deleteAll();
         taskStatusRepository.deleteAll();
         userRepository.deleteAll();
 
@@ -75,12 +83,17 @@ class TasksControllerTest {
         testStatus.setSlug("draft");
         taskStatusRepository.save(testStatus);
 
+        testLabel = new Label();
+        testLabel.setName("bug");
+        labelRepository.save(testLabel);
+
         testTask = new Task();
         testTask.setName("Test Task");
         testTask.setIndex(10);
         testTask.setDescription("Task description");
         testTask.setTaskStatus(testStatus);
         testTask.setAssignee(testUser);
+        testTask.setLabels(Set.of(testLabel));
         taskRepository.save(testTask);
 
         token = jwt().jwt(builder -> builder.subject(testUser.getEmail()));
@@ -93,9 +106,8 @@ class TasksControllerTest {
                 .andExpect(jsonPath("$[0].title").value("Test Task"))
                 .andExpect(jsonPath("$[0].status").value("draft"))
                 .andExpect(jsonPath("$[0].assignee_id").value(testUser.getId()));
+
     }
-
-
 
     @Test
     void testIndexWithoutAuth() throws Exception {
@@ -109,7 +121,9 @@ class TasksControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Test Task"))
                 .andExpect(jsonPath("$.content").value("Task description"))
-                .andExpect(jsonPath("$.status").value("draft"));
+                .andExpect(jsonPath("$.status").value("draft"))
+                .andExpect(jsonPath("$.taskLabelIds[0]").value(testLabel.getId()));
+
     }
 
     @Test
@@ -120,6 +134,7 @@ class TasksControllerTest {
         data.put("index", 20);
         data.put("status", "draft");
         data.put("assignee_id", testUser.getId());
+        data.put("taskLabelIds", Set.of(testLabel.getId()));
 
         mockMvc.perform(post("/api/tasks")
                         .with(token)
@@ -129,7 +144,8 @@ class TasksControllerTest {
                 .andExpect(jsonPath("$.title").value("New Task"))
                 .andExpect(jsonPath("$.content").value("New content"))
                 .andExpect(jsonPath("$.status").value("draft"))
-                .andExpect(jsonPath("$.assignee_id").value(testUser.getId()));
+                .andExpect(jsonPath("$.assignee_id").value(testUser.getId()))
+                .andExpect(jsonPath("$.taskLabelIds[0]").value(testLabel.getId()));
     }
 
     @Test
@@ -147,8 +163,13 @@ class TasksControllerTest {
 
     @Test
     void testPartialUpdate() throws Exception {
+        var secondLabel = new Label();
+        secondLabel.setName("urgent");
+        labelRepository.save(secondLabel);
+
         var data = new HashMap<String, Object>();
         data.put("title", "Updated Task Title");
+        data.put("taskLabelIds", Set.of(secondLabel.getId()));
 
         mockMvc.perform(put("/api/tasks/" + testTask.getId())
                         .with(token)
@@ -157,7 +178,9 @@ class TasksControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Updated Task Title"))
                 .andExpect(jsonPath("$.content").value("Task description"))
-                .andExpect(jsonPath("$.status").value("draft"));
+                .andExpect(jsonPath("$.status").value("draft"))
+                .andExpect(jsonPath("$.taskLabelIds[0]").value(secondLabel.getId()));
+
     }
 
     @Test
