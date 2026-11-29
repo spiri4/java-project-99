@@ -1,9 +1,24 @@
-FROM gradle:8.7.0-jdk21
+FROM eclipse-temurin:25-jdk-jammy AS build
+WORKDIR /app
 
-WORKDIR /
+RUN apt-get update \
+    && apt-get install -y curl ca-certificates \
+    && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && apt-get install -y nodejs \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY / .
+COPY package.json package-lock.json ./
+RUN npm ci
 
-RUN gradle installBootDist
+COPY . .
+RUN npx build-frontend \
+    && chmod +x gradlew \
+    && ./gradlew installBootDist --no-daemon
 
-CMD ./build/install/app-boot/bin/app --server.profiles.active=development
+FROM eclipse-temurin:25-jre-jammy
+WORKDIR /app
+COPY --from=build /app/build/install/app-boot ./app-boot
+
+ENV SPRING_PROFILES_ACTIVE=production
+
+CMD ["./app-boot/bin/app"]

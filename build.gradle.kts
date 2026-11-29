@@ -51,6 +51,10 @@ dependencies {
 
 }
 
+application {
+    mainClass.set("hexlet.code.AppApplication")
+}
+
 tasks.withType<Test> {
     useJUnitPlatform()
 }
