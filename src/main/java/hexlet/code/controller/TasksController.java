@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import hexlet.code.dto.TaskParamsDTO;
 
 @RestController
 @RequestMapping("/api/tasks")
@@ -28,12 +29,13 @@ public class TasksController {
     private final TaskService taskService;
 
     @GetMapping("")
-    public ResponseEntity<List<TaskDTO>> index() {
-        var tasks = taskService.getAll();
+    public ResponseEntity<List<TaskDTO>> index(TaskParamsDTO params) {
+        var tasks = taskService.getAll(params);
         return ResponseEntity.ok()
                 .header("X-Total-Count", String.valueOf(tasks.size()))
                 .body(tasks);
     }
+
 
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)

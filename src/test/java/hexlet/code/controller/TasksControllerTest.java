@@ -204,4 +204,25 @@ class TasksControllerTest {
             userRepository.deleteById(testUser.getId());
         });
     }
+    @Test
+    void testIndexWithFilters() throws Exception {
+        var anotherStatus = new TaskStatus();
+        anotherStatus.setName("Published");
+        anotherStatus.setSlug("published");
+        taskStatusRepository.save(anotherStatus);
+
+        var anotherTask = new Task();
+        anotherTask.setName("Fix login bug");
+        anotherTask.setTaskStatus(anotherStatus);
+        taskRepository.save(anotherTask);
+
+        var url = "/api/tasks?titleCont=test&assigneeId=" + testUser.getId()
+                + "&status=draft&labelId=" + testLabel.getId();
+
+        mockMvc.perform(get(url).with(token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Test Task"));
+    }
+
 }
