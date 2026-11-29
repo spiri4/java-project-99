@@ -51,6 +51,31 @@
   ```bash
   make test
   ```
+## Деплой
+
+Рабочее приложение доступно по адресу: [https://<ВАШЕ-ПРИЛОЖЕНИЕ>://](https://<ВАШЕ-ПРИЛОЖЕНИЕ>://)
+
+### Запуск в Docker локально
+
+1. Соберите Docker-образ:
+   ```bash
+   docker build -t task-manager .
+   ```
+
+2. Запустите контейнер:
+   ```bash
+   docker run -p 8080:8080 task-manager
+   ```
+
+### Деплой на Render.com
+
+1. Зарегистрируйтесь или войдите на [Render.com](https://render.com) и нажмите **New +** → **Web Service**.
+2. Подключите ваш GitHub-репозиторий с проектом.
+3. В настройках сервиса выберите:
+   * **Runtime:** `Docker`
+   * **Branch:** `main`
+   * **Instance Type:** `Free`
+4. Нажмите **Deploy Web Service**. Render автоматически соберёт образ по `Dockerfile` из корня репозитория и запустит приложение.
 
 ## Использование
 

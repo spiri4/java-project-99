@@ -1,0 +1,12 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: app
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:development}
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update

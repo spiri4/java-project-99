@@ -13,9 +13,25 @@ repositories {
 }
 
 dependencies {
+    // Для локальной разработки
+    developmentOnly("org.springframework.boot:spring-boot-devtools")
+    // Веб-слой
     implementation("org.springframework.boot:spring-boot-starter")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
-    implementation("org.springframework.boot:spring-boot-devtools")
+    implementation("org.springframework.boot:spring-boot-starter-web")
+    // Работа с базами данных через JPA и Hibernate
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    // Драйверы баз данных (нужны только во время выполнения приложения)
+    runtimeOnly("com.h2database:h2")
+    runtimeOnly("org.postgresql:postgresql")
+    //консоль H2 бд
+    implementation("org.springframework.boot:spring-boot-h2console")
+    //валидация полей
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+    //lombok
+    compileOnly("org.projectlombok:lombok")
+    annotationProcessor("org.projectlombok:lombok")
+    // Тесты
     testImplementation("org.springframework.boot:spring-boot-starter-test")
 }
 
