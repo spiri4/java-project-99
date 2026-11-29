@@ -4,12 +4,10 @@
 [![CI](https://github.com/spiri4/java-project-99/actions/workflows/main.yml/badge.svg)](https://github.com/spiri4/java-project-99/actions/workflows/main.yml)
 
 
-Учебный проект Хекслета: https://ru.hexlet.io/programs/java
-Как это должно работать: https://files.hexlet.app/a/xg6yxv
+## О проекте
 
-## Стек
-
-- Java
+Task Manager – система управления задачами, подобная http://www.redmine.org/. Она позволяет ставить задачи, назначать исполнителей и менять их статусы.
+Для работы с системой требуется регистрация и аутентификация. Используйте: логин - hexlet@example.com и пароль - qwerty для авторизации.
 
 ## Требования
 
