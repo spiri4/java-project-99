@@ -135,6 +135,24 @@ class LabelsControllerTest {
     }
 
     @Test
+    void testDeleteLabelInUseReturnsConflict() throws Exception {
+        var status = new TaskStatus();
+        status.setName("Draft");
+        status.setSlug("draft");
+        taskStatusRepository.save(status);
+
+        var task = new Task();
+        task.setName("Task with label");
+        task.setTaskStatus(status);
+        task.setLabels(Set.of(testLabel));
+        taskRepository.save(task);
+
+        mockMvc.perform(delete("/api/labels/" + testLabel.getId()).with(token))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").exists());
+    }
+
+    @Test
     void testCannotDeleteLabelWithTask() {
         var status = new TaskStatus();
         status.setName("Draft");

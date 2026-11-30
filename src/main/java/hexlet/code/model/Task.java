@@ -63,4 +63,20 @@ public class Task {
 
     @CreatedDate
     private LocalDate createdAt;
+
+    @Override
+    public boolean equals(final Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof Task that)) {
+            return false;
+        }
+        return id != null && id.equals(that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
 }
