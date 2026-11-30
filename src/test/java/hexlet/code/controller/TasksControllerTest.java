@@ -1,5 +1,6 @@
 package hexlet.code.controller;
 
+import hexlet.code.exception.TaskForbiddenException;
 import hexlet.code.model.Label;
 import hexlet.code.model.Task;
 import hexlet.code.model.TaskStatus;
@@ -178,7 +179,8 @@ class TasksControllerTest {
                         .with(otherToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(om.writeValueAsString(data)))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(TaskForbiddenException.MESSAGE));
     }
 
     @Test
@@ -215,7 +217,8 @@ class TasksControllerTest {
         var otherToken = jwt().jwt(builder -> builder.subject(otherUser.getEmail()));
 
         mockMvc.perform(delete("/api/tasks/" + testTask.getId()).with(otherToken))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(TaskForbiddenException.MESSAGE));
 
         assertThat(taskRepository.findById(testTask.getId())).isPresent();
     }
