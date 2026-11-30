@@ -162,6 +162,26 @@ class TasksControllerTest {
     }
 
     @Test
+    void testUpdateForbidden() throws Exception {
+        var otherUser = new User();
+        otherUser.setFirstName("Other");
+        otherUser.setLastName("User");
+        otherUser.setEmail("other@example.com");
+        otherUser.setPassword(passwordEncoder.encode("secret"));
+        userRepository.save(otherUser);
+
+        var otherToken = jwt().jwt(builder -> builder.subject(otherUser.getEmail()));
+        var data = new HashMap<String, Object>();
+        data.put("title", "Hacked");
+
+        mockMvc.perform(put("/api/tasks/" + testTask.getId())
+                        .with(otherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsString(data)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void testPartialUpdate() throws Exception {
         var secondLabel = new Label();
         secondLabel.setName("urgent");
@@ -181,6 +201,23 @@ class TasksControllerTest {
                 .andExpect(jsonPath("$.status").value("draft"))
                 .andExpect(jsonPath("$.taskLabelIds[0]").value(secondLabel.getId()));
 
+    }
+
+    @Test
+    void testDeleteForbidden() throws Exception {
+        var otherUser = new User();
+        otherUser.setFirstName("Other");
+        otherUser.setLastName("User");
+        otherUser.setEmail("other@example.com");
+        otherUser.setPassword(passwordEncoder.encode("secret"));
+        userRepository.save(otherUser);
+
+        var otherToken = jwt().jwt(builder -> builder.subject(otherUser.getEmail()));
+
+        mockMvc.perform(delete("/api/tasks/" + testTask.getId()).with(otherToken))
+                .andExpect(status().isForbidden());
+
+        assertThat(taskRepository.findById(testTask.getId())).isPresent();
     }
 
     @Test
