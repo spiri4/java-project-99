@@ -1,15 +1,15 @@
-setup:
+setup: generate_rsa
 	npm ci
 	npx build-frontend
-	./gradlew clean installDist
+	./gradlew clean installBootDist
 
 start:
-	./build/install/app/bin/app
+	./build/install/app-boot/bin/app
 
 boot:
 	./gradlew bootRun
 
-test:
+test: generate_rsa
 	./gradlew test
 
 lint:
