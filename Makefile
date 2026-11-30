@@ -15,5 +15,10 @@ test:
 lint:
 	./gradlew checkstyleMain
 
-.PHONY: setup start boot test lint
+generate_rsa:
+	mkdir -p certs
+	openssl genpkey -algorithm RSA -out certs/private.pem -pkeyopt rsa_keygen_bits:2048
+	openssl pkey -in certs/private.pem -pubout -out certs/public.pem
+
+.PHONY: setup start boot test lint generate_rsa
 

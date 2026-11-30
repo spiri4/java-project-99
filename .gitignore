@@ -10,3 +10,6 @@ build/
 !**/src/test/**/build/
 .idea/
 node_modules/
+src/main/resources/certs/
+certs/
+./src/main/resources/static/
