@@ -50,7 +50,7 @@ public class TaskServiceImpl implements TaskService {
     public TaskDTO update(TaskUpdateDTO taskData, Long id) {
         var task = taskRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Task with id " + id + " not found"));
-        ensureAssignee(id);
+        ensureCanModify(id);
         taskMapper.update(taskData, task);
         taskRepository.save(task);
         return taskMapper.map(task);
@@ -61,12 +61,12 @@ public class TaskServiceImpl implements TaskService {
         if (!taskRepository.existsById(id)) {
             throw new ResourceNotFoundException("Task with id " + id + " not found");
         }
-        ensureAssignee(id);
+        ensureCanModify(id);
         taskRepository.deleteById(id);
     }
 
-    private void ensureAssignee(Long taskId) {
-        if (!taskUtils.isAssignee(taskId)) {
+    private void ensureCanModify(Long taskId) {
+        if (!taskUtils.canModifyTask(taskId)) {
             throw new TaskForbiddenException();
         }
     }

@@ -11,5 +11,5 @@ spring:
     hibernate:
       ddl-auto: update
 sentry:
-  dsn: ${SENTRY_AUTH_TOKEN:}
+  dsn: ${SENTRY_DSN:${SENTRY_AUTH_TOKEN:}}
   traces-sample-rate: 1.0

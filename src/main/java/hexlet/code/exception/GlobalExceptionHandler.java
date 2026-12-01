@@ -1,6 +1,7 @@
 package hexlet.code.exception;
 
 import hexlet.code.dto.ErrorResponse;
+import io.sentry.Sentry;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -104,6 +105,7 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ErrorResponse handleUnhandled(Exception ex) {
         log.error("Unhandled exception", ex);
+        Sentry.captureException(ex);
         return ErrorResponse.of(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error");
     }
 }

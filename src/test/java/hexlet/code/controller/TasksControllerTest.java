@@ -184,6 +184,24 @@ class TasksControllerTest {
     }
 
     @Test
+    void testUpdateUnassignedTaskCanSetAssignee() throws Exception {
+        var unassigned = new Task();
+        unassigned.setName("No assignee");
+        unassigned.setTaskStatus(testStatus);
+        taskRepository.save(unassigned);
+
+        var data = new HashMap<String, Object>();
+        data.put("assignee_id", testUser.getId());
+
+        mockMvc.perform(put("/api/tasks/" + unassigned.getId())
+                        .with(token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsString(data)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.assignee_id").value(testUser.getId()));
+    }
+
+    @Test
     void testPartialUpdate() throws Exception {
         var secondLabel = new Label();
         secondLabel.setName("urgent");
